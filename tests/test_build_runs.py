@@ -295,16 +295,11 @@ def test_retired_manifest_keys_break_the_schema() -> None:
     assert schema_violations(MANIFEST_SCHEMA, {"_schema": "chromata:build-manifest@1", "palettes": [entry]}) != []
 
 
-DECLARATION = "_schema: hodegos:configuration@1\nfolders:\n  - shared\n"
-"""Declaration `hodegos.yml` of a consumer keeping its configuration file in `shared/`."""
-
-
-@pytest.mark.parametrize("place", ["chromata.yml", ".config/chromata.yml", "shared/chromata.yml"])
+@pytest.mark.parametrize("place", ["chromata.yml", ".config/chromata.yml", "config/chromata.yml"])
 def test_settings_file_is_found_from_a_subfolder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, place: str
 ) -> None:
     _consumer(tmp_path)
-    _write(tmp_path / "hodegos.yml", DECLARATION)
     _write(tmp_path / place, MANIFEST)
     monkeypatch.delenv("CHROMATA_ROOT", raising=False)
     monkeypatch.chdir(tmp_path / "style")
@@ -314,17 +309,21 @@ def test_settings_file_is_found_from_a_subfolder(
     assert build_cli.main(["--check"]) == 0
 
 
-def test_an_undeclared_folder_holds_no_settings_file(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("place", ["shared/chromata.yml", "config/palettes/chromata.yml"])
+def test_a_folder_outside_the_places_holds_no_settings_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    place: str,
 ) -> None:
     _consumer(tmp_path)
-    _write(tmp_path / "shared" / "chromata.yml", MANIFEST)
+    _write(tmp_path / place, MANIFEST)
     monkeypatch.delenv("CHROMATA_ROOT", raising=False)
     monkeypatch.chdir(tmp_path)
     assert discover_configuration() == (tmp_path.resolve(), None)
     assert build_cli.main([]) == 2
     assert "nothing to build" in capsys.readouterr().err
     assert not (tmp_path / "concepts" / "roles.tex").exists()
+    assert build_cli.main(["--config", place]) == 0                        # named by the option
+    assert (tmp_path / "concepts" / "roles.tex").exists()
 
 
 def test_settings_file_follows_the_root_variable(
@@ -344,26 +343,26 @@ def test_two_settings_files_are_an_error_naming_both(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _consumer(tmp_path)
-    _write(tmp_path / "hodegos.yml", DECLARATION)
     _write(tmp_path / "chromata.yml", MANIFEST)
-    _write(tmp_path / "shared" / "chromata.yml", MANIFEST)
+    _write(tmp_path / "config" / "chromata.yml", MANIFEST)
     assert build_cli.main(["--root", str(tmp_path)]) == 2
     error = capsys.readouterr().err
     assert str(tmp_path / "chromata.yml") in error
-    assert str(tmp_path / "shared" / "chromata.yml") in error
+    assert str(tmp_path / "config" / "chromata.yml") in error
     assert not (tmp_path / "concepts" / "roles.tex").exists()
 
 
-def test_an_invalid_declaration_stops_every_command(
+def test_two_settings_files_stop_every_command(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _consumer(tmp_path)
-    _write(tmp_path / "hodegos.yml", "_schema: hodegos:configuration@1\nfolder: [shared]\n")
+    _write(tmp_path / ".config" / "chromata.yml", MANIFEST)
+    _write(tmp_path / "config" / "chromata.yml", MANIFEST)
     root = ["--root", str(tmp_path)]
-    assert build_cli.main(root) == 2
-    assert f"chromata-build: {tmp_path / 'hodegos.yml'}: declares unknown keys" in capsys.readouterr().err
     assert check_cli.main([*root, "--spec", str(tmp_path / "style" / "palette.yml")]) == 2
-    assert f"chromata-check: {tmp_path / 'hodegos.yml'}: declares unknown keys" in capsys.readouterr().err
+    error = capsys.readouterr().err
+    assert error.startswith("chromata-check: ")
+    assert str(tmp_path / "config" / "chromata.yml") in error
 
 
 def test_without_spec_or_settings_file_nothing_is_built(
@@ -372,7 +371,7 @@ def test_without_spec_or_settings_file_nothing_is_built(
     assert build_cli.main(["--root", str(tmp_path)]) == 2
     error = capsys.readouterr().err
     assert "nothing to build" in error
-    assert "write chromata.yml at the root, in .config/, or in a folder that hodegos.yml" in error
+    assert "write chromata.yml at the root, in .config/ or in config/, or pass --config" in error
 
 
 def test_config_path_is_relative_to_the_current_folder(

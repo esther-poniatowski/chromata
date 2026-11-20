@@ -5,10 +5,11 @@ Hodegos resolves both, as its specification states
 (https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). The root of a
 command is the option ``--root``, else the environment variable ``CHROMATA_ROOT``, else the nearest
 folder, from the current one upwards, that holds ``chromata.yml`` at one of its places, else the
-current folder. The places of a folder are the folder itself, its subfolder ``.config/``, and each
-folder that its ``hodegos.yml`` declares; two places holding the file are an error. The
-configuration file, ``chromata.yml``, is the build manifest that ``chromata-build`` reads; its
-paths are relative to the root.
+current folder. The places of a folder are, in order, the file ``chromata.yml`` in the folder, in
+its subfolder ``.config/`` and in its subfolder ``config/``; two places holding the file are an
+error. A configuration file kept in another folder, such as ``settings/``, is named by the
+option ``--config`` of ``chromata-build``. The configuration file, ``chromata.yml``, is the build
+manifest that ``chromata-build`` reads; its paths are relative to the root.
 """
 
 from __future__ import annotations
@@ -32,7 +33,8 @@ def add_root_argument(parser: argparse.ArgumentParser) -> None:
         type=Path,
         help="resource root against which palette references and the paths of chromata.yml "
              f"resolve (default: {TOOL.variable}, else the nearest folder, from the current one "
-             "upwards, holding chromata.yml at one of its places, else the current folder)",
+             "upwards, holding chromata.yml, .config/chromata.yml or config/chromata.yml, else "
+             "the current folder)",
     )
 
 
@@ -59,8 +61,7 @@ def discover_configuration(
     Raises
     ------
     ManifestError
-        If ``config`` names no file, if two places of the root hold ``chromata.yml``, or if a
-        declaration ``hodegos.yml`` met by the search is invalid.
+        If ``config`` names no file, or if two places of the root hold ``chromata.yml``.
     """
     try:
         found = discover(TOOL, root=root, config=config)

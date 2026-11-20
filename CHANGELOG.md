@@ -26,12 +26,14 @@ Each renamed name loses its former name in this release, without an alias.
 ### Changed
 - **Breaking:** Hodegos locates the root of a command and the file `chromata.yml`, as its
   [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)
-  states. The file lies at the root, in its subfolder `.config/`, or in a folder that the
-  `hodegos.yml` of the root declares. `config/tools/chromata.yml` is read only when `hodegos.yml`
-  lists `config/tools`. Two places holding the file, or a `hodegos.yml` that departs from its
-  format, stop every command with status 2, including `chromata-check`, `chromata-recolour` and
-  `chromata-build --spec`, which read no configuration file. `discover_configuration` replaces
-  `resolve_root` and `locate_settings`.
+  states. The file lies at the root, in its subfolder `.config/`, or in its subfolder `config/`.
+  `config/tools/chromata.yml` is no longer read, and `chromata-build --config` names a file kept
+  in another folder. Two places holding the file stop every command with status 2, including
+  `chromata-check`, `chromata-recolour` and `chromata-build --spec`, which read no configuration
+  file. `discover_configuration` replaces `resolve_root` and `locate_settings`.
+- **Breaking:** Chromata requires Hodegos at commit `a151a28`, which adds the place `config/`. A
+  folder holding `config/chromata.yml` is therefore a root of every command, and that file
+  competes with `chromata.yml` and `.config/chromata.yml`.
 - A palette names its format under `_schema`, as its first key, with the value `chromata:palette@1`,
   and a build manifest with the value `chromata:build-manifest@1`. The key `schema_version` is
   retired: a command stops with status 2 and names the value to write. A file without the key, or

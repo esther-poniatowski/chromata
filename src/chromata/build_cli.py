@@ -4,10 +4,10 @@ Generate deterministic LaTeX and CSS projections from palette specifications.
 ``--spec`` projects one palette, configured by the options of this command. Without ``--spec``,
 the command projects every palette listed in its configuration file, ``chromata.yml``, a build
 manifest read from ``--config``, else from the single place of the root that holds it, in one run
-with one exit status. Hodegos locates that place: the root, its ``.config/``, or a folder that the
-``hodegos.yml`` of the root declares. ``--css-page``, or the ``css_pages`` key of a manifest entry,
-refreshes the block marked with the palette's source label inside an existing web page, and leaves
-every byte outside that block unchanged.
+with one exit status. Hodegos locates that place: the root, its ``.config/``, or its ``config/``.
+``--config`` names a manifest kept in another folder. ``--css-page``, or the ``css_pages`` key of a
+manifest entry, refreshes the block marked with the palette's source label inside an existing web
+page, and leaves every byte outside that block unchanged.
 
 Every input is checked before any target is written. The exit status is 0 when every target is
 current or written, 1 when ``--check`` finds a stale target, and 2 when an input is invalid.
@@ -74,8 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--config",
         type=Path,
         help="configuration file, a build manifest listing every palette of the run and its "
-             "targets (default: chromata.yml at the root, in .config/, or in a folder that "
-             "hodegos.yml declares)",
+             "targets (default: chromata.yml at the root, in .config/, or in config/)",
     )
     add_root_argument(parser)
     add_resource_argument(parser)
@@ -122,7 +121,7 @@ def _settings_file(root: Path, found: Path | None) -> Path:
     if found is None:
         raise ManifestError(
             f"nothing to build: {root}: no configuration: write chromata.yml at the root, in "
-            ".config/, or in a folder that hodegos.yml declares, or pass --spec or --config"
+            ".config/ or in config/, or pass --config or --spec"
         )
     return found
 
