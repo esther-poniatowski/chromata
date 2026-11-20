@@ -13,7 +13,8 @@ without taking over the discovery of the consumer's files.
    configuration file of Chromata, `chromata.yml`, named by `--config` or read from the single
    place of the resource root that holds it. Hodegos locates that place, as its
    [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)
-   states: the root, its `.config/`, or a folder that the `hodegos.yml` of the root declares.
+   states: the root, its `.config/`, or its `config/`. `--config` names a manifest kept in
+   another folder.
    The manifest lists each palette with the settings that `chromata-build --spec` accepts.
    Chromata never searches the disk for palettes or pages, so a new palette enters a run only
    through the manifest.

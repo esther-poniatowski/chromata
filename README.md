@@ -49,20 +49,15 @@ chromata-recolour --spec style/palette.yml --source images/source --output-dir i
 
 Every command resolves its resource root in this order: `-r`, `--root`; the environment variable
 `CHROMATA_ROOT`; the nearest folder, from the current one upwards, that holds the configuration
-file `chromata.yml` at one of its places; the current folder. The places of a folder are the folder
-itself, its subfolder `.config/`, and each folder that its `hodegos.yml` declares. Hodegos resolves
-the root and the places, as its
+file `chromata.yml` at one of its places; the current folder. The places of a folder are, in
+order, the file `chromata.yml` in the folder, in its subfolder `.config/` and in its subfolder
+`config/`. Hodegos resolves the root and the places, as its
 [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)
 states. A path given on the command line is relative to the current folder.
 
-A consumer keeping its configuration file in another folder, such as `settings/`, declares that
-folder in `hodegos.yml` at its root:
-
-```yaml
-_schema: hodegos:configuration@1
-folders:
-  - settings
-```
+A configuration file kept in another folder, such as `settings/`, is named by
+`chromata-build --config`. The search of the root does not find that file. Therefore, `--root`
+or `CHROMATA_ROOT` names the root, unless the commands run from the root.
 
 `--values-prefix house-hue-` and `--roles-prefix house-` place generated TeX names in
 separate value and role namespaces. Explicit `--values-output`, `--roles-output`, and
