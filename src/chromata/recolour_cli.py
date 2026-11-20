@@ -20,9 +20,10 @@ from pathlib import Path
 
 from chromata.check_cli import measured_palette
 from chromata.cli_resources import add_resource_argument, resource_resolver
-from chromata.cli_settings import add_root_argument, resolve_root
+from chromata.cli_settings import add_root_argument, discover_configuration
 from chromata.colour import hex_to_srgb
 from chromata.latex_palette import PaletteSourceError
+from chromata.manifest import ManifestError
 from chromata.spec import RecolourRow, SpecError, load_spec
 
 
@@ -95,12 +96,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.output_dir.resolve() == args.source.resolve():
         print("chromata-recolour: --output-dir must differ from --source", file=sys.stderr)
         return 2
-    root = resolve_root(args.root)
     try:
+        root, _ = discover_configuration(args.root)
         resolver = resource_resolver(root, args.resource)
         palette = measured_palette(args.spec, args.palette, None, root, resolver)
         spec = load_spec(args.spec, root, resolver=resolver)
-    except (PaletteSourceError, SpecError) as error:
+    except (ManifestError, PaletteSourceError, SpecError) as error:
         print(f"chromata-recolour: {error}", file=sys.stderr)
         return 2
     plan = spec.recolour

@@ -3,8 +3,9 @@ Generate deterministic LaTeX and CSS projections from palette specifications.
 
 ``--spec`` projects one palette, configured by the options of this command. Without ``--spec``,
 the command projects every palette listed in its configuration file, ``chromata.yml``, a build
-manifest read from ``--config``, else from ``config/tools/chromata.yml`` or ``chromata.yml``
-below the root, in one run with one exit status. ``--css-page``, or the ``css_pages`` key of a manifest entry,
+manifest read from ``--config``, else from the single place of the root that holds it, in one run
+with one exit status. Hodegos locates that place: the root, its ``.config/``, or a folder that the
+``hodegos.yml`` of the root declares. ``--css-page``, or the ``css_pages`` key of a manifest entry,
 refreshes the block marked with the palette's source label inside an existing web page, and leaves
 every byte outside that block unchanged.
 
@@ -27,12 +28,7 @@ from chromata.build import (
     write_targets,
 )
 from chromata.cli_resources import add_resource_argument, resource_resolver
-from chromata.cli_settings import (
-    SETTINGS_LOCATIONS,
-    add_root_argument,
-    locate_settings,
-    resolve_root,
-)
+from chromata.cli_settings import add_root_argument, discover_configuration
 from chromata.manifest import ManifestError, load_manifest
 from chromata.spec import SpecError
 
@@ -78,7 +74,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--config",
         type=Path,
         help="configuration file, a build manifest listing every palette of the run and its "
-             "targets (default: config/tools/chromata.yml or chromata.yml below the root)",
+             "targets (default: chromata.yml at the root, in .config/, or in a folder that "
+             "hodegos.yml declares)",
     )
     add_root_argument(parser)
     add_resource_argument(parser)
@@ -113,25 +110,26 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _settings_file(args: argparse.Namespace, root: Path) -> Path:
+def _settings_file(root: Path, found: Path | None) -> Path:
     """
     Return the configuration file of a run without ``--spec``.
 
     Raises
     ------
     ManifestError
-        If the root holds two configuration files, or none while ``--config`` is absent.
+        If no place of the root holds a configuration file while ``--config`` is absent.
     """
-    if args.config is not None:
-        return args.config
-    found = locate_settings(root)
     if found is None:
-        places = " or ".join(str(root / location) for location in SETTINGS_LOCATIONS)
-        raise ManifestError(f"nothing to build: pass --spec or --config, or write {places}")
+        raise ManifestError(
+            f"nothing to build: {root}: no configuration: write chromata.yml at the root, in "
+            ".config/, or in a folder that hodegos.yml declares, or pass --spec or --config"
+        )
     return found
 
 
-def _requests(args: argparse.Namespace, root: Path) -> tuple[BuildRequest, ...]:
+def _requests(
+    args: argparse.Namespace, root: Path, found: Path | None
+) -> tuple[BuildRequest, ...]:
     """
     Return the build requests of the run.
 
@@ -155,16 +153,16 @@ def _requests(args: argparse.Namespace, root: Path) -> tuple[BuildRequest, ...]:
     given = [option for key, option in PER_PALETTE_OPTIONS.items() if getattr(args, key)]
     if given:
         raise ManifestError(f"{', '.join(given)}: declare per-palette settings in the manifest")
-    return load_manifest(_settings_file(args, root), root)
+    return load_manifest(_settings_file(root, found), root)
 
 
 def main(argv: list[str] | None = None) -> int:
     """Generate or check the requested projections."""
     args = build_parser().parse_args(argv)
-    root = resolve_root(args.root)
     try:
+        root, found = discover_configuration(args.root, args.config)
         resolver = resource_resolver(root, args.resource)
-        requests = _requests(args, root)
+        requests = _requests(args, root, found)
     except (ManifestError, SpecError) as error:
         print(f"chromata-build: {error}", file=sys.stderr)
         return 2

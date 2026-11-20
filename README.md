@@ -48,9 +48,21 @@ chromata-recolour --spec style/palette.yml --source images/source --output-dir i
 ```
 
 Every command resolves its resource root in this order: `-r`, `--root`; the environment variable
-`CHROMATA_ROOT`; the nearest ancestor of the current folder that holds the configuration file
-`chromata.yml`, in its `config/tools/` or at its own level; the current folder. A path given on the
-command line is relative to the current folder.
+`CHROMATA_ROOT`; the nearest folder, from the current one upwards, that holds the configuration
+file `chromata.yml` at one of its places; the current folder. The places of a folder are the folder
+itself, its subfolder `.config/`, and each folder that its `hodegos.yml` declares. Hodegos resolves
+the root and the places, as its
+[specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)
+states. A path given on the command line is relative to the current folder.
+
+A consumer keeping its configuration file in another folder, such as `settings/`, declares that
+folder in `hodegos.yml` at its root:
+
+```yaml
+_schema: hodegos:configuration@1
+folders:
+  - settings
+```
 
 `--values-prefix house-hue-` and `--roles-prefix house-` place generated TeX names in
 separate value and role namespaces. Explicit `--values-output`, `--roles-output`, and
@@ -70,9 +82,9 @@ marker is missing or duplicated.
 
 The configuration file of Chromata, `chromata.yml`, is a build manifest: it lists every palette of
 a consumer, with the settings of each, so that one run builds or checks all of them with one exit
-status. Without `--spec`, `chromata-build` reads the file named by `-c`, `--config`, else
-`config/tools/chromata.yml` or `chromata.yml` below the root. A root holding both files is an
-error that names both, and a root holding neither leaves nothing to build:
+status. Without `--spec`, `chromata-build` reads the file named by `-c`, `--config`, else the one
+place of the root that holds `chromata.yml`. Two places holding the file are an error that names
+both, and a root holding none leaves nothing to build:
 
 ```sh
 chromata-build --check

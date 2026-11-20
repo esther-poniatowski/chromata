@@ -10,15 +10,16 @@ without taking over the discovery of the consumer's files.
 
 1. **The consumer declares every input.** Without `--spec`, `chromata-build` reads a build
    manifest, a YAML record under the installed `build-manifest.schema.yaml`. The manifest is the
-   configuration file of Chromata, `chromata.yml`, named by `--config` or read from
-   `config/tools/chromata.yml` or `chromata.yml` below the resource root, after the workspace
-   [command-line conventions](https://github.com/esther-poniatowski/keystone/blob/main/docs/internals/cli-conventions.md).
+   configuration file of Chromata, `chromata.yml`, named by `--config` or read from the single
+   place of the resource root that holds it. Hodegos locates that place, as its
+   [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)
+   states: the root, its `.config/`, or a folder that the `hodegos.yml` of the root declares.
    The manifest lists each palette with the settings that `chromata-build --spec` accepts.
    Chromata never searches the disk for palettes or pages, so a new palette enters a run only
    through the manifest.
 2. **Manifest paths are relative to the resource root and stay inside it.** The resource root
    already resolves palette references and labels generated files. The same base therefore gives
-   one meaning to a manifest on every machine, in either place of the configuration file.
+   one meaning to a manifest on every machine, in any place of the configuration file.
 3. **A marked page block belongs to its consumer, and only its body is generated.** `--css-page`,
    or the `css_pages` key of a manifest entry, names a page holding one block of the palette. The
    block opens with `/* palette: LABEL */`, where an optional note may follow ` -- `, and closes with

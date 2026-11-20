@@ -11,6 +11,7 @@ readme = {file = "README.md", content-type = "text/markdown"}
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
 dependencies = [
+  "hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@e61d0d97eaa80cc0cfdd90c3022c1e3916ef1ad9",
   "jsonschema>=4.23",
   "PyYAML>=6.0",
 ]

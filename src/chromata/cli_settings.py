@@ -1,29 +1,27 @@
 """
 Shared command-line resolution of the resource root and of the configuration file.
 
-Every command resolves its root in one order, and stops at the first answer: the option ``--root``,
-the environment variable ``CHROMATA_ROOT``, the nearest ancestor of the current folder that holds
-``chromata.yml`` in its ``config/tools/`` or at its own level, and the current folder. The settings
-file, ``chromata.yml``, is the build manifest that ``chromata-build`` reads; its paths are relative
-to the root.
+Hodegos resolves both, as its specification states
+(https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). The root of a
+command is the option ``--root``, else the environment variable ``CHROMATA_ROOT``, else the nearest
+folder, from the current one upwards, that holds ``chromata.yml`` at one of its places, else the
+current folder. The places of a folder are the folder itself, its subfolder ``.config/``, and each
+folder that its ``hodegos.yml`` declares; two places holding the file are an error. The
+configuration file, ``chromata.yml``, is the build manifest that ``chromata-build`` reads; its
+paths are relative to the root.
 """
 
 from __future__ import annotations
 
 import argparse
-import os
 from pathlib import Path
+
+from hodegos import DiscoveryError, Tool, discover
 
 from chromata.manifest import ManifestError
 
-#: Environment variable naming the resource root.
-ROOT_ENV = "CHROMATA_ROOT"
-
-#: Name of the configuration file of Chromata.
-SETTINGS_FILENAME = "chromata.yml"
-
-#: Places of the configuration file below a root; a root holding both is an error.
-SETTINGS_LOCATIONS = (Path("config") / "tools" / SETTINGS_FILENAME, Path(SETTINGS_FILENAME))
+#: Convention of Chromata for Hodegos: the file ``chromata.yml`` and the variable ``CHROMATA_ROOT``.
+TOOL = Tool("chromata", ("yml",))
 
 
 def add_root_argument(parser: argparse.ArgumentParser) -> None:
@@ -33,55 +31,40 @@ def add_root_argument(parser: argparse.ArgumentParser) -> None:
         "--root",
         type=Path,
         help="resource root against which palette references and the paths of chromata.yml "
-             f"resolve (default: {ROOT_ENV}, else the nearest ancestor holding chromata.yml, "
-             "else the current folder)",
+             f"resolve (default: {TOOL.variable}, else the nearest folder, from the current one "
+             "upwards, holding chromata.yml at one of its places, else the current folder)",
     )
 
 
-def _holds_settings(directory: Path) -> bool:
-    """Return whether ``directory`` holds a configuration file at one of its places."""
-    return any((directory / location).is_file() for location in SETTINGS_LOCATIONS)
-
-
-def resolve_root(option: Path | None) -> Path:
+def discover_configuration(
+    root: Path | None = None, config: Path | None = None
+) -> tuple[Path, Path | None]:
     """
-    Return the absolute resource root of a command.
+    Return the root of a command and its configuration file, located through Hodegos.
 
     Parameters
     ----------
-    option : Path or None
-        The value of ``--root``, relative to the current folder.
+    root : Path or None
+        The value of ``--root``, relative to the current folder; None to take the root from
+        ``CHROMATA_ROOT`` or to search for it.
+    config : Path or None
+        The value of ``--config``, relative to the current folder.
 
     Returns
     -------
-    Path
-        ``--root``, else ``CHROMATA_ROOT``, else the nearest ancestor of the current folder that
-        holds a configuration file, else the current folder.
-    """
-    if option is not None:
-        return option.resolve()
-    named = os.environ.get(ROOT_ENV, "").strip()
-    if named:
-        return Path(named).resolve()
-    current = Path.cwd().resolve()
-    for directory in (current, *current.parents):
-        if _holds_settings(directory):
-            return directory
-    return current
-
-
-def locate_settings(root: Path) -> Path | None:
-    """
-    Return the configuration file below ``root``, or ``None`` when the root holds none.
+    tuple[Path, Path or None]
+        The root, resolved, and the configuration file: ``config`` when named, otherwise the single
+        place of the root holding ``chromata.yml``, or None when no place holds it.
 
     Raises
     ------
     ManifestError
-        If the root holds both ``config/tools/chromata.yml`` and ``chromata.yml``.
+        If ``config`` names no file, if two places of the root hold ``chromata.yml``, or if a
+        declaration ``hodegos.yml`` met by the search is invalid.
     """
-    found = [root / location for location in SETTINGS_LOCATIONS if (root / location).is_file()]
-    if len(found) > 1:
-        raise ManifestError(
-            f"two configuration files compete: {found[0]} and {found[1]}; keep one"
-        )
-    return found[0] if found else None
+    try:
+        found = discover(TOOL, root=root, config=config)
+    except DiscoveryError as error:
+        raise ManifestError(str(error)) from error
+    path = found.configuration.path if found.configuration is not None else None
+    return found.root.resolve(), path

@@ -21,9 +21,10 @@ import sys
 from pathlib import Path
 
 from chromata.cli_resources import add_resource_argument, resource_resolver
-from chromata.cli_settings import add_root_argument, resolve_root
+from chromata.cli_settings import add_root_argument, discover_configuration
 from chromata.colour import contrast, grey_matching, oklab
 from chromata.latex_palette import PaletteSourceError, parse_palette
+from chromata.manifest import ManifestError
 from chromata.proof import proof_sheet
 from chromata.report import report
 from chromata.spec import ResourceResolver, SpecError, load_spec
@@ -81,12 +82,12 @@ def measured_palette(
 def main(argv: list[str] | None = None) -> int:
     """Run the command; return the exit status."""
     args = build_parser().parse_args(argv)
-    root = resolve_root(args.root)
     try:
+        root, _ = discover_configuration(args.root)
         resolver = resource_resolver(root, args.resource)
         palette = measured_palette(args.spec, args.palette, args.mode, root, resolver)
         spec = load_spec(args.spec, root, resolver=resolver)
-    except (PaletteSourceError, SpecError) as error:
+    except (ManifestError, PaletteSourceError, SpecError) as error:
         print(f"chromata-check: {error}", file=sys.stderr)
         return 2
     label = args.label or (args.palette[-1].name if args.palette else args.spec.parent.name)

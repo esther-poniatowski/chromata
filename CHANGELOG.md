@@ -15,16 +15,23 @@ Each renamed name loses its former name in this release, without an alias.
   `chromata:palette@1` and `chromata:build-manifest@1`, so that a repository can import their
   schemas at a pinned commit and Ekphrasis can validate its palettes and manifests.
 - `-r`, `--root` is optional on the three commands. Without it, the root is `CHROMATA_ROOT`, else
-  the nearest ancestor of the current folder that holds `config/tools/chromata.yml` or
-  `chromata.yml`, else the current folder.
+  the nearest folder, from the current one upwards, that holds `chromata.yml` at one of its places,
+  else the current folder.
 - Without `--spec`, `chromata-build` reads its configuration file, the build manifest
-  `chromata.yml`, from `config/tools/chromata.yml` or `chromata.yml` below the root. A root
-  holding both is an error that names both; a root holding neither is an error, since nothing is
-  declared to build.
+  `chromata.yml`, from the single place of the root that holds it. Two places holding the file are
+  an error that names both; a root holding none is an error, since nothing is declared to build.
 - `chromata-recolour` stops with status 2, writing nothing, when a repainted picture would leave
   `--output-dir` or overwrite a source picture.
 
 ### Changed
+- **Breaking:** Hodegos locates the root of a command and the file `chromata.yml`, as its
+  [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)
+  states. The file lies at the root, in its subfolder `.config/`, or in a folder that the
+  `hodegos.yml` of the root declares. `config/tools/chromata.yml` is read only when `hodegos.yml`
+  lists `config/tools`. Two places holding the file, or a `hodegos.yml` that departs from its
+  format, stop every command with status 2, including `chromata-check`, `chromata-recolour` and
+  `chromata-build --spec`, which read no configuration file. `discover_configuration` replaces
+  `resolve_root` and `locate_settings`.
 - A palette names its format under `_schema`, as its first key, with the value `chromata:palette@1`,
   and a build manifest with the value `chromata:build-manifest@1`. The key `schema_version` is
   retired: a command stops with status 2 and names the value to write. A file without the key, or

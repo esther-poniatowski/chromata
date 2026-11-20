@@ -4,7 +4,7 @@ A build manifest: every palette of a consumer and the targets of its projections
 The consumer lists its palettes in one YAML file under the installed manifest schema: the settings
 file of Chromata, ``chromata.yml``. Each entry holds the settings that ``chromata-build`` accepts
 for one palette. Every path is relative to the resource root and must stay inside it, so a manifest
-means the same on every machine and in either place of the configuration file.
+means the same on every machine and in any place of the configuration file.
 """
 
 from __future__ import annotations
