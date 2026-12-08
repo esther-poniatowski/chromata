@@ -50,4 +50,5 @@ Each renamed name loses its former name in this release, without an alias.
 - The shipped example palettes, the tests and the smoke test of the workflow take no colour value,
   token, role, layer or resource name from a palette of a consumer. The examples name the hues
   `paper`, `ink`, `bluedeep` and `bluebright`, and the roles `ground`, `bodytext`, `identity` and
-  `identitywash`.
+  `identitywash`. The tests take no TeX prefix, source label, TeX name or palette file name from a
+  consumer either: they use the prefixes `lab-hue-` and `lab-` and the palette `style.palette.yml`.

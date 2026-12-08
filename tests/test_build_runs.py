@@ -259,7 +259,7 @@ def test_manifest_rejects_a_block_of_an_undeclared_palette(tmp_path: Path) -> No
 
 @pytest.mark.parametrize(
     "extra",
-    [["--css-page", "site/index.html"], ["--roles-prefix", "house-"], ["--tex-name", "a=b"]],
+    [["--css-page", "site/index.html"], ["--roles-prefix", "lab-"], ["--tex-name", "a=b"]],
 )
 def test_manifest_excludes_per_palette_options(tmp_path: Path, extra: list[str]) -> None:
     _consumer(tmp_path)
@@ -398,10 +398,10 @@ def test_manifest_schema_admits_every_per_palette_setting() -> None:
         "roles_output": "out/roles.tex",
         "css_output": "out/palette.css",
         "css_pages": ["site/index.html"],
-        "source_label": "house:style",
-        "values_prefix": "house-hue-",
-        "roles_prefix": "house-",
-        "tex_names": {"pagebg": "page-ground"},
+        "source_label": "lab:style",
+        "values_prefix": "lab-hue-",
+        "roles_prefix": "lab-",
+        "tex_names": {"pagebg": "page-background"},
     }
     assert schema_violations(MANIFEST_SCHEMA, {"_schema": "chromata:build-manifest@1", "palettes": [entry]}) == []
     assert schema_violations(MANIFEST_SCHEMA, {"_schema": "chromata:build-manifest@1", "palettes": [

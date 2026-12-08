@@ -168,11 +168,11 @@ def test_shipped_examples_pass_their_acceptance_checks(name: str) -> None:
 
 
 def test_an_extending_palette_accepts_a_descriptive_palette_filename(tmp_path: Path) -> None:
-    base = tmp_path / "house-hues.palette.yml"
+    base = tmp_path / "lab-hues.palette.yml"
     base.write_text(TOY_HUES, encoding="utf-8")
-    child = tmp_path / "house-style.palette.yml"
+    child = tmp_path / "lab-style.palette.yml"
     child.write_text(
-        "_schema: chromata:palette@1\nlevel: concepts\nextends: house-hues.palette.yml\n"
+        "_schema: chromata:palette@1\nlevel: concepts\nextends: lab-hues.palette.yml\n"
         "roles:\n  borrowed: {of: cool, use: a role of the base}\n",
         encoding="utf-8",
     )
@@ -402,18 +402,18 @@ def test_emitted_layers_and_css_block(tmp_path: Path) -> None:
 
 def test_tex_prefixes_separate_value_and_role_namespaces(tmp_path: Path) -> None:
     spec = load_spec(_spec(tmp_path), tmp_path)
-    values_projection = emit.TeXProjection.for_spec(spec.base, values_prefix="house-hue-")
+    values_projection = emit.TeXProjection.for_spec(spec.base, values_prefix="lab-hue-")
     roles_projection = emit.TeXProjection.for_spec(
         spec,
-        values_prefix="house-hue-",
-        roles_prefix="house-",
+        values_prefix="lab-hue-",
+        roles_prefix="lab-",
         names={"first": "first-input"},
     )
     values = emit.latex_values(spec.base, "values.tex", values_projection)
     roles = emit.latex_roles(spec, "roles.tex", projection=roles_projection)
-    assert "\\definecolor{house-hue-warmdeep}" in values
-    assert "\\colorlet{house-first-input}{house-hue-warmdeep}" in roles
-    assert "\\colorlet{house-accent}{house-third}" in roles
+    assert "\\definecolor{lab-hue-warmdeep}" in values
+    assert "\\colorlet{lab-first-input}{lab-hue-warmdeep}" in roles
+    assert "\\colorlet{lab-accent}{lab-third}" in roles
 
 
 def test_build_command_writes_and_checks_explicit_targets(tmp_path: Path) -> None:
@@ -458,16 +458,16 @@ def test_build_command_writes_and_checks_explicit_targets(tmp_path: Path) -> Non
 )
 def test_commands_accept_the_shared_resource_binding(parser, required: list[str]) -> None:
     args = parser().parse_args(
-        [*required, "--resource", "lab:house.palette.yml=/tmp/house.palette.yml"]
+        [*required, "--resource", "lab:style.palette.yml=/tmp/style.palette.yml"]
     )
 
     assert args.resource == [
-        ("lab:house.palette.yml", Path("/tmp/house.palette.yml"))
+        ("lab:style.palette.yml", Path("/tmp/style.palette.yml"))
     ]
 
 
 def test_resource_resolver_rejects_a_duplicate_binding(tmp_path: Path) -> None:
-    binding = ("lab:house.palette.yml", tmp_path / "house.palette.yml")
+    binding = ("lab:style.palette.yml", tmp_path / "style.palette.yml")
 
     with pytest.raises(SpecError, match="bound twice"):
         resource_resolver(tmp_path, [binding, binding])
@@ -538,8 +538,8 @@ def test_mapped_resolver_loads_a_package_palette_and_its_sibling(tmp_path: Path)
     package.mkdir(parents=True)
     hues = package / "hues.palette.yml"
     hues.write_text(TOY_HUES, encoding="utf-8")
-    house = package / "house.palette.yml"
-    house.write_text(
+    style = package / "style.palette.yml"
+    style.write_text(
         "_schema: chromata:palette@1\nlevel: style\nextends: hues.palette.yml\n"
         "roles:\n  identity: {of: cool, use: identity}\n",
         encoding="utf-8",
@@ -548,12 +548,12 @@ def test_mapped_resolver_loads_a_package_palette_and_its_sibling(tmp_path: Path)
     project.mkdir()
     concepts = project / "concepts.palette.yml"
     concepts.write_text(
-        "_schema: chromata:palette@1\nlevel: concepts\nextends: lab:house.palette.yml\n"
+        "_schema: chromata:palette@1\nlevel: concepts\nextends: lab:style.palette.yml\n"
         "roles:\n  result: {of: identity, use: result}\n",
         encoding="utf-8",
     )
     resolver = MappedResolver(
-        LocalResolver(project), {"lab:house.palette.yml": house}
+        LocalResolver(project), {"lab:style.palette.yml": style}
     )
 
     spec = load_spec(concepts, project, resolver=resolver)
@@ -564,8 +564,8 @@ def test_mapped_resolver_loads_a_package_palette_and_its_sibling(tmp_path: Path)
 def test_mapped_resolver_rejects_an_escape_from_a_package_resource(tmp_path: Path) -> None:
     package = tmp_path / "snapshot" / "resources"
     package.mkdir(parents=True)
-    mapped = package / "house.palette.yml"
-    resolver = MappedResolver(LocalResolver(tmp_path), {"package:house.palette.yml": mapped})
+    mapped = package / "style.palette.yml"
+    resolver = MappedResolver(LocalResolver(tmp_path), {"package:style.palette.yml": mapped})
 
     with pytest.raises(SpecError, match="mapped resource"):
         resolver.resolve("../outside.palette.yml", source=mapped)
@@ -573,7 +573,7 @@ def test_mapped_resolver_rejects_an_escape_from_a_package_resource(tmp_path: Pat
 
 def test_mapped_resolver_rejects_a_relative_resource_path(tmp_path: Path) -> None:
     with pytest.raises(SpecError, match="must be absolute"):
-        MappedResolver(LocalResolver(tmp_path), {"package:house.palette.yml": Path("house.yml")})
+        MappedResolver(LocalResolver(tmp_path), {"package:style.palette.yml": Path("style.yml")})
 
 
 def test_load_spec_rejects_extension_cycles(tmp_path: Path) -> None:
