@@ -7,6 +7,6 @@ layers:
     gloss: neutral and accent colours
     tokens:
       paper: {value: FFFFFF, use: page ground}
-      ink: {value: "171E23", use: primary text}
-      azuredeep: {value: "003A62", use: deep azure, pole: azure, rung: deep}
-      azurebright: {value: "0B90E4", use: bright azure, pole: azure, rung: bright}
+      ink: {value: "1A1A1A", use: primary text}
+      bluedeep: {value: "1F3F73", use: deep blue, pole: blue, rung: deep}
+      bluebright: {value: "2F80D0", use: bright blue, pole: blue, rung: bright}

@@ -5,9 +5,9 @@ extends: style.palette.yml
 
 roles:
   source: {of: identity, use: source quantity, contrast: mark}
-  result: {of: textprimary, use: derived result, contrast: mark}
+  result: {of: bodytext, use: derived result, contrast: mark}
 
 tests:
-  ground: pageground
+  ground: ground
   groups:
     argument: [source, result]

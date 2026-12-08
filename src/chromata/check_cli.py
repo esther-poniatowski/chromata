@@ -4,7 +4,7 @@ Measure a colour palette against its acceptance tests.
 Usage::
 
     chromata-check --spec path/to/palette.yml [--palette path/to/scheme.tex ...] [--mode dark]
-    ... --grey-for chromecore           # the neutral grey matching a token's lightness
+    ... --grey-for bluedeep             # the neutral grey matching a token's lightness
     ... --emit-proof proof.tex          # a self-contained proof sheet, then exit
 
 The values come from the palette file, then from the LaTeX sources given to ``--palette``, read in

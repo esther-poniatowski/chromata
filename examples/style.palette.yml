@@ -4,12 +4,12 @@ level: style
 extends: hues.palette.yml
 
 roles:
-  pageground: {of: paper, use: page ground}
-  textprimary: {of: ink, use: primary text, contrast: mark}
-  identity: {of: azurebright, use: identity marks, contrast: mark}
-  identitywash: {of: azurebright, tint: 12, use: identity wash, contrast: fill}
+  ground: {of: paper, use: page ground}
+  bodytext: {of: ink, use: primary text, contrast: mark}
+  identity: {of: bluebright, use: identity marks, contrast: mark}
+  identitywash: {of: bluebright, tint: 12, use: identity wash, contrast: fill}
 
 tests:
-  ground: pageground
+  ground: ground
   groups:
-    marks: [textprimary, identity]
+    marks: [bodytext, identity]
