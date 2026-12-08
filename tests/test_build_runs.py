@@ -21,7 +21,7 @@ layers:
     tokens:
       paper: {value: FFFFFF, use: page}
       ink: {value: "000000", use: text}
-      azure: {value: 025F99, use: azure}
+      blue: {value: 3366CC, use: blue}
 """
 
 STYLE = """
@@ -45,7 +45,7 @@ _schema: chromata:palette@1
 level: concepts
 extends: hues/palette.yml
 roles:
-  signal: {of: azure, use: the signal}
+  signal: {of: blue, use: the signal}
 css:
   signal: signal
 """
@@ -220,7 +220,7 @@ def test_manifest_refreshes_two_palettes_in_one_page(tmp_path: Path) -> None:
         "    roles_output: concepts/roles.tex\n    css_pages: [site/index.html]\n"))
     assert build_cli.main(["--root", str(tmp_path), "--config", str(manifest)]) == 0
     refreshed = _read(target)
-    assert "--bg: #FFFFFF;" in refreshed and "--signal: #025F99;" in refreshed
+    assert "--bg: #FFFFFF;" in refreshed and "--signal: #3366CC;" in refreshed
 
 
 @pytest.mark.parametrize(

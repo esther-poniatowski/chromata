@@ -39,7 +39,7 @@ jobs:
             '  foundation:' \
             '    gloss: smoke-test colours' \
             '    tokens:' \
-            '      ink: {value: "171E23", use: primary text}' \
+            '      ink: {value: "1A1A1A", use: primary text}' \
             > /tmp/chromata-smoke/hues.palette.yml
           cd /tmp
           /tmp/chromata-wheel/bin/chromata-build \

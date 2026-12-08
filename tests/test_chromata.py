@@ -458,16 +458,16 @@ def test_build_command_writes_and_checks_explicit_targets(tmp_path: Path) -> Non
 )
 def test_commands_accept_the_shared_resource_binding(parser, required: list[str]) -> None:
     args = parser().parse_args(
-        [*required, "--resource", "diakosmos:house.palette.yml=/tmp/house.palette.yml"]
+        [*required, "--resource", "lab:house.palette.yml=/tmp/house.palette.yml"]
     )
 
     assert args.resource == [
-        ("diakosmos:house.palette.yml", Path("/tmp/house.palette.yml"))
+        ("lab:house.palette.yml", Path("/tmp/house.palette.yml"))
     ]
 
 
 def test_resource_resolver_rejects_a_duplicate_binding(tmp_path: Path) -> None:
-    binding = ("diakosmos:house.palette.yml", tmp_path / "house.palette.yml")
+    binding = ("lab:house.palette.yml", tmp_path / "house.palette.yml")
 
     with pytest.raises(SpecError, match="bound twice"):
         resource_resolver(tmp_path, [binding, binding])
@@ -548,12 +548,12 @@ def test_mapped_resolver_loads_a_package_palette_and_its_sibling(tmp_path: Path)
     project.mkdir()
     concepts = project / "concepts.palette.yml"
     concepts.write_text(
-        "_schema: chromata:palette@1\nlevel: concepts\nextends: diakosmos:house.palette.yml\n"
+        "_schema: chromata:palette@1\nlevel: concepts\nextends: lab:house.palette.yml\n"
         "roles:\n  result: {of: identity, use: result}\n",
         encoding="utf-8",
     )
     resolver = MappedResolver(
-        LocalResolver(project), {"diakosmos:house.palette.yml": house}
+        LocalResolver(project), {"lab:house.palette.yml": house}
     )
 
     spec = load_spec(concepts, project, resolver=resolver)
@@ -591,13 +591,13 @@ HUES = """
 _schema: chromata:palette@1
 level: hues
 layers:
-  sama:
+  base:
     gloss: toy hues
     tokens:
       paper: {value: FFFFFF, use: page}
       ink: {value: "000000", use: text}
-      azuredeep: {value: 003A62, use: deep azure, pole: azure, rung: deep}
-      azurecore: {value: 025F99, use: azure, pole: azure, rung: core}
+      bluedeep: {value: 1F4E8C, use: deep blue, pole: blue, rung: deep}
+      bluecore: {value: 3366CC, use: blue, pole: blue, rung: core}
 """
 
 CONCEPTS = """
@@ -606,9 +606,9 @@ level: concepts
 extends: hues/palette.yml
 roles:
   ground: {of: paper, use: page ground}
-  source: {of: azuredeep, use: the source, contrast: mark}
-  transform: {of: azurecore, use: the transformation, contrast: mark}
-  wash: {of: azurecore, tint: 10, use: pooling, contrast: fill}
+  source: {of: bluedeep, use: the source, contrast: mark}
+  transform: {of: bluecore, use: the transformation, contrast: mark}
+  wash: {of: bluecore, tint: 10, use: pooling, contrast: fill}
 modes:
   dark:
     gloss: dark rendering
@@ -629,13 +629,13 @@ def _levels(tmp_path: Path) -> Path:
 
 def test_levels_bind_concepts_to_hues(tmp_path: Path) -> None:
     spec = load_spec(_levels(tmp_path), tmp_path)
-    assert spec.values()["transform"] == "025F99"
-    assert spec.values("dark")["ground"] == "111111" and spec.values("dark")["source"] == "003A62"
+    assert spec.values()["transform"] == "3366CC"
+    assert spec.values("dark")["ground"] == "111111" and spec.values("dark")["source"] == "1F4E8C"
     assert spec.tests is not None and spec.tests.marks == ("source", "transform")
     assert spec.tests.fills == ("wash",)
-    assert spec.tests.ladder["transform"] == ("azure", 1)            # reached through the role
+    assert spec.tests.ladder["transform"] == ("blue", 1)            # reached through the role
     text, failures = report(spec.values(), spec.tests, "toy")
-    assert "adjacent rungs of `azure'" in text and failures >= 1
+    assert "adjacent rungs of `blue'" in text and failures >= 1
     measured = check_cli.measured_palette(tmp_path / "concepts" / "palette.yml", [], "dark", tmp_path)
     assert measured["ground"] == "111111"                            # role override in the checker
 

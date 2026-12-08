@@ -47,3 +47,7 @@ Each renamed name loses its former name in this release, without an alias.
 - The commands no longer accept an abbreviation of an option, so that no prefix revives a retired
   name such as `--out`.
 - A relative path given to `--resource` is read from the current folder, instead of being rejected.
+- The shipped example palettes, the tests and the smoke test of the workflow take no colour value,
+  token, role, layer or resource name from a palette of a consumer. The examples name the hues
+  `paper`, `ink`, `bluedeep` and `bluebright`, and the roles `ground`, `bodytext`, `identity` and
+  `identitywash`.
