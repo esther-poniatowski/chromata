@@ -113,7 +113,7 @@ from the desired provenance label, `--source-label` supplies that stable label e
 
 ## Schema registry
 
-The [schema registry](specs/schema-registry.yml) maps each format whose schema Chromata ships to that schema file. Kleisis generates the registry from the [resource record](specs/schema-resources.yml): run `kleisis materialize --root .` after a schema changes, and `kleisis check --root .` to confirm that the registry is current. A repository whose files declare a Chromata format names Chromata as a dependency in its own resource record, at a pinned commit, so that Ekphrasis validates those files in Obsidian.
+The [schema registry](specs/schema-registry.yml) maps each format whose schema Chromata ships to that schema file. Kleisis, which [`environment.yml`](environment.yml) installs for development, generates the registry from its [configuration](config/kleisis.yml): run `kleisis materialize --root .` after a schema changes, and `kleisis check --root .` to confirm that the registry is current. A repository whose files declare a Chromata format names Chromata as a dependency in its own configuration of Kleisis, at a pinned commit, so that Ekphrasis validates those files in Obsidian.
 
 ## Verification
 

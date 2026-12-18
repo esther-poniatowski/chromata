@@ -24,6 +24,8 @@ Each renamed name loses its former name in this release, without an alias.
   `--output-dir` or overwrite a source picture.
 
 ### Changed
+- The inputs of Kleisis move from `specs/schema-resources.yml` to `config/kleisis.yml`, in the format
+  `kleisis:configuration@1`, which Kleisis 0.2 requires.
 - **Breaking.** Chromata requires Hodegos by a version range instead of a Git commit. pip finds
   Hodegos on no index, so an installation through pip names its commit, as the README shows.
 - **Breaking:** Hodegos locates the root of a command and the file `chromata.yml`, as its

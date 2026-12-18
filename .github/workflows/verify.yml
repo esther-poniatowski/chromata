@@ -35,7 +35,7 @@ jobs:
         run: |
           python -m venv /tmp/chromata-wheel
           /tmp/chromata-wheel/bin/python -m pip install \
-            $(grep -oE 'git\+https://[^ ]+' environment.yml) dist/chromata-*.whl
+            $(grep -oE 'git\+https://[^ ]+/hodegos\.git[^ ]+' environment.yml) dist/chromata-*.whl
           mkdir -p /tmp/chromata-smoke
           printf '%s\n' \
             '_schema: chromata:palette@1' \

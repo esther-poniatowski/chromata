@@ -1,0 +1,10 @@
+# Configuration of Kleisis for the schemas of Chromata; generated files remain outside it.
+_schema: kleisis:configuration@1
+
+paths:
+  owned_schemas: src/chromata/schemas
+  registry: specs/schema-registry.yml
+
+exports:
+  - chromata:build-manifest@1
+  - chromata:palette@1

@@ -12,8 +12,10 @@ dependencies:
   - python-build>=1.2
   - pytest>=8.0
   - ruff>=0.14
-  # Sibling tool, in the range of pyproject.toml, pinned at an exact commit; pip installs a Git
-  # reference, which a conda dependency cannot name.
+  # Sibling tools, pinned at exact commits; pip installs a Git reference, which a conda dependency
+  # cannot name. pyproject.toml declares the range of Hodegos.
   - pip
   - pip:
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
+      # Development dependency: Kleisis generates `specs/schema-registry.yml` (`kleisis materialize`)
+      - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@17ffcb6fcb972c5729b318061b97a0f2a28c2d82
