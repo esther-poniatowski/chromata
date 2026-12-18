@@ -18,6 +18,7 @@ overrides a token before the roles are bound, and a role after them.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -96,12 +97,28 @@ RUNGS: tuple[str, ...] = ("deep", "core", "bright", "light", "pale")
 #: Colours that LaTeX defines without a palette, and that a role may bind.
 BUILTINS: dict[str, str] = {"black": "000000", "white": "FFFFFF"}
 
-#: Words naming a hue. A token or role containing one is named after its colour, not its use.
+#: Words naming a hue. A token or role holding one as a whole word is named after its colour, not
+#: its use.
 HUE_WORDS: tuple[str, ...] = (
     "red", "green", "blue", "orange", "yellow", "purple", "violet", "magenta", "cyan", "teal",
     "brown", "gray", "grey", "gold", "olive", "amber", "indigo", "terra", "pink", "salmon",
     "turquoise", "brick", "crimson", "navy", "maroon", "lime", "beige",
 )
+
+#: Shades that a name may join to a hue without a separator, before it and after it. ``light`` is
+#: absent after a hue, since ``limelight`` and ``greenlight`` are words that can name a use.
+SHADES_BEFORE_HUE: tuple[str, ...] = ("dark", "deep", "bright", "light", "pale")
+SHADES_AFTER_HUE: tuple[str, ...] = ("dark", "deep", "core", "bright", "pale")
+
+#: ``word -> hue`` for every single word that states a hue, in lowercase.
+_HUE_FORMS: dict[str, str] = {
+    **{hue: hue for hue in HUE_WORDS},
+    **{shade + hue: hue for hue in HUE_WORDS for shade in SHADES_BEFORE_HUE},
+    **{hue + shade: hue for hue in HUE_WORDS for shade in SHADES_AFTER_HUE},
+}
+
+#: One word of a name: a run of capitals, or a run of lowercase letters with its capital.
+_NAME_WORD_RE = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 
 
 class SpecError(ValueError):
@@ -278,8 +295,24 @@ class PaletteSpec:
 
 
 def _hue_word(name: str) -> str | None:
-    lowered = name.lower()
-    return next((word for word in HUE_WORDS if word in lowered), None)
+    """
+    Return the hue that a word of ``name`` states, or ``None``.
+
+    The schema admits only letters and digits in a token or role name, so a word ends at a change
+    of case or at a digit. It also ends at a separator, such as the hyphen of a CSS name. Each
+    word is compared whole, so that a hue spelled inside a longer word, as ``red`` in
+    ``predicted``, is not reported. A word states a hue when it is a hue, alone or joined to one
+    shade.
+
+    Examples
+    --------
+    >>> [_hue_word(name) for name in ("red", "accentRed", "red2", "darkred", "bluedeep")]
+    ['red', 'red', 'red', 'red', 'blue']
+    >>> [_hue_word(name) for name in ("predicted", "golden", "limelight")]
+    [None, None, None]
+    """
+    words = (word.lower() for word in _NAME_WORD_RE.findall(name))
+    return next((_HUE_FORMS[word] for word in words if word in _HUE_FORMS), None)
 
 
 def _tests(data: dict[str, Any], members: dict[str, Token | Role], spec: PaletteSpec,

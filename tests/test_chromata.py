@@ -10,6 +10,7 @@ import pytest
 from PIL import Image
 
 from chromata import build_cli, check_cli, colour, emit, latex_palette, recolour_cli
+from chromata import spec as spec_module
 from chromata.cli_resources import resource_resolver
 from chromata.latex_palette import PaletteSourceError, parse_palette, read_palette
 from chromata.proof import proof_sheet
@@ -87,7 +88,7 @@ PALETTE = r"""
 """
 
 
-@pytest.mark.parametrize("module", [colour, latex_palette])
+@pytest.mark.parametrize("module", [colour, latex_palette, spec_module])
 def test_doctests(module: object) -> None:
     """The docstring examples hold."""
     assert doctest.testmod(module).failed == 0  # type: ignore[arg-type]
@@ -645,7 +646,7 @@ def test_levels_bind_concepts_to_hues(tmp_path: Path) -> None:
     [
         ("concepts", CONCEPTS + "layers:\n  own:\n    gloss: own\n    tokens:\n      x: {value: 123456, use: x}\n"),
         ("hues", HUES + "roles:\n  page: {of: paper, use: page}\n"),
-        ("concepts", CONCEPTS.replace("  source:", "  sourceblue:").replace("[source,", "[sourceblue,")),
+        ("concepts", CONCEPTS.replace("  source:", "  sourceBlue:").replace("[source,", "[sourceBlue,")),
     ],
 )
 def test_levels_admit_only_their_content(tmp_path: Path, folder: str, text: str) -> None:
@@ -653,3 +654,35 @@ def test_levels_admit_only_their_content(tmp_path: Path, folder: str, text: str)
     path = _spec(tmp_path / folder, text.replace("value: 123456", 'value: "123456"'))
     with pytest.raises(SpecError):
         load_spec(path, tmp_path)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["predicted", "inferred", "shared", "tanh", "golden-ratio", "Predicted", "layer2shared",
+     "limelight", "greenlight"],
+)
+def test_a_hue_inside_a_longer_word_is_admitted(name: str) -> None:
+    assert spec_module._hue_word(name) is None
+
+
+@pytest.mark.parametrize(
+    ("name", "hue"),
+    [
+        ("red", "red"), ("dark-red", "red"), ("accentRed", "red"), ("red2", "red"),
+        ("RedAccent", "red"), ("accentRED", "red"), ("HTMLRed", "red"), ("layer2red", "red"),
+        ("darkred", "red"), ("lightblue", "blue"), ("bluedeep", "blue"), ("sourceDarkred", "red"),
+    ],
+)
+def test_a_hue_that_is_a_word_of_the_name_is_reported(name: str, hue: str) -> None:
+    assert spec_module._hue_word(name) == hue
+
+
+def test_a_palette_names_a_role_after_its_use_and_never_after_its_hue(tmp_path: Path) -> None:
+    path = _levels(tmp_path)
+    for name in ("predicted", "inferred", "shared", "tanh"):
+        path.write_text(CONCEPTS.replace("  wash:", f"  {name}:"), encoding="utf-8")
+        assert name in load_spec(path, tmp_path).values()
+    for name in ("red", "accentRed", "red2", "darkred"):
+        path.write_text(CONCEPTS.replace("  wash:", f"  {name}:"), encoding="utf-8")
+        with pytest.raises(SpecError, match=rf"`{name}' is named after its hue \(red\)"):
+            load_spec(path, tmp_path)

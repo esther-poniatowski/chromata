@@ -24,6 +24,13 @@ Each renamed name loses its former name in this release, without an alias.
   `--output-dir` or overwrite a source picture.
 
 ### Changed
+- **Breaking:** A role is reported as named after its hue only when a whole word of its name states
+  a hue. A word ends at a change of case, at a digit or at a separator. `predicted`, `inferred` and
+  `shared`, which spell `red` inside a longer word, are now admitted. `red`, `accentRed` and `red2`
+  are still reported. So is a hue joined to one shade: `dark`, `deep`, `bright`, `light` or `pale`
+  before it, as in `darkred`, and `dark`, `deep`, `core`, `bright` or `pale` after it, as in
+  `bluedeep`. Any other lowercase compound is no longer reported, such as `sourceblue`,
+  `bluegreen` or `bluelight`. Neither is a derived form, such as `reddish` or `reds`.
 - The inputs of Kleisis move from `specs/schema-resources.yml` to `config/kleisis.yml`, in the format
   `kleisis:configuration@1`, which Kleisis 0.2 requires.
 - **Breaking.** Chromata requires Hodegos by a version range instead of a Git commit. pip finds
