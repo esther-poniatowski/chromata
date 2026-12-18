@@ -88,7 +88,7 @@ PALETTE = r"""
 """
 
 
-@pytest.mark.parametrize("module", [colour, latex_palette, spec_module])
+@pytest.mark.parametrize("module", [colour, emit, latex_palette, spec_module])
 def test_doctests(module: object) -> None:
     """The docstring examples hold."""
     assert doctest.testmod(module).failed == 0  # type: ignore[arg-type]
@@ -399,6 +399,31 @@ def test_emitted_layers_and_css_block(tmp_path: Path) -> None:
     assert "  --accent: #0000FF;" in block and "@media (prefers-color-scheme: dark)" in block
     assert block.count("--bg:") == 2 and block.count("--accent:") == 1   # only changed names in dark
     assert block.startswith("  /* palette: palette.yml") and block.endswith("/* palette: end */")
+
+
+@pytest.mark.parametrize("source", ["style/palette.yml", "lab styles/palette.yml"])
+def test_each_generated_layer_is_recognized(tmp_path: Path, source: str) -> None:
+    """Both layers are recognized, whatever source label their header names."""
+    spec = load_spec(_spec(tmp_path), tmp_path)
+    for text in (emit.latex_values(spec.base, source), emit.latex_roles(spec, source)):
+        assert emit.is_generated_layer(text)
+        assert emit.is_generated_layer(text.replace("\n", "\r\n"))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "\\definecolor{a}{HTML}{000000}\n",
+        "% Generated from style/palette.yml by another-tool.\n",
+        "% Generated from  by chromata-build.\n",
+        "% Generated from by chromata-build.\n",
+        "\\definecolor{a}{HTML}{000000}\n% Generated from style/palette.yml by chromata-build.\n",
+    ],
+    ids=["empty", "no-header", "other-generator", "empty-source", "no-source", "header-below"],
+)
+def test_another_text_is_not_a_generated_layer(text: str) -> None:
+    assert not emit.is_generated_layer(text)
 
 
 def test_tex_prefixes_separate_value_and_role_namespaces(tmp_path: Path) -> None:

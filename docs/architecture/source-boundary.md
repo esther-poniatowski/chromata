@@ -12,6 +12,7 @@ The repository owns:
 - the resolver protocol for referenced palettes;
 - colour conversion, contrast, perceptual distance, and vision simulation;
 - deterministic LaTeX and CSS projection, including the refresh of a marked block inside a page;
+- the header of a generated LaTeX layer and its recognition, through `chromata.emit.is_generated_layer`;
 - acceptance reports and proof sheets;
 - raster recolouring based on a palette record;
 - the three commands that expose those operations.

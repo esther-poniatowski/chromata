@@ -119,12 +119,50 @@ class TeXProjection:
         return self.value_name(name) if name in self.token_names else self.role_name(name)
 
 
+#: The first line of a generated layer, before and after the label of its source. The header is
+#: written and recognized from these two constants, so that the two operations agree.
+_HEADER_START = "% Generated from "
+_HEADER_END = f" by {GENERATOR}."
+
+
 def _header(source: str, layer: str) -> list[str]:
+    """Return the comment lines that open a generated layer."""
     return [
-        f"% Generated from {source} by {GENERATOR}.",
+        f"{_HEADER_START}{source}{_HEADER_END}",
         "% Edit the palette specification, then regenerate this file.",
         f"% {layer}",
     ]
+
+
+def is_generated_layer(text: str) -> bool:
+    """
+    Whether a LaTeX source is a layer that Chromata generates, as its first line states.
+
+    A consumer that forbids colour definitions outside its palettes calls this function to leave
+    the generated layers out. The function reads the header only: ``chromata-build --check``
+    compares the content of a layer with its palette.
+
+    Parameters
+    ----------
+    text : str
+        The content of the LaTeX source.
+
+    Returns
+    -------
+    bool
+        Whether the first line is the header of a value layer or of a role layer.
+
+    Examples
+    --------
+    >>> is_generated_layer("% Generated from style/palette.yml by chromata-build.\\n")
+    True
+    >>> is_generated_layer("% Colours of the poster.\\n")
+    False
+    """
+    first = text.partition("\n")[0].removesuffix("\r")
+    if not (first.startswith(_HEADER_START) and first.endswith(_HEADER_END)):
+        return False
+    return bool(first[len(_HEADER_START) : -len(_HEADER_END)].strip())
 
 
 def latex_values(
