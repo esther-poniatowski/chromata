@@ -23,6 +23,13 @@ the hue example, and the concept example extends the style example.
 
 ## Installation
 
+Chromata requires Hodegos, which pip finds on no index. Therefore, install Hodegos first, from the
+commit that [`environment.yml`](environment.yml) pins:
+
+```sh
+python -m pip install git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
+```
+
 Install the core package for palette compilation and checking:
 
 ```sh

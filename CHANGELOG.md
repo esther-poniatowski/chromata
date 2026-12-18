@@ -24,6 +24,8 @@ Each renamed name loses its former name in this release, without an alias.
   `--output-dir` or overwrite a source picture.
 
 ### Changed
+- **Breaking.** Chromata requires Hodegos by a version range instead of a Git commit. pip finds
+  Hodegos on no index, so an installation through pip names its commit, as the README shows.
 - **Breaking:** Hodegos locates the root of a command and the file `chromata.yml`, as its
   [specification](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md)
   states. The file lies at the root, in its subfolder `.config/`, or in its subfolder `config/`.

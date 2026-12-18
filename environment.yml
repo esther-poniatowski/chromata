@@ -1,0 +1,19 @@
+name: chromata
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  # Runtime dependencies, with those of the extra `raster`
+  - jsonschema>=4.23
+  - pyyaml>=6.0
+  - numpy>=2.0
+  - pillow>=11.0
+  # Development tools
+  - python-build>=1.2
+  - pytest>=8.0
+  - ruff>=0.14
+  # Sibling tool, in the range of pyproject.toml, pinned at an exact commit; pip installs a Git
+  # reference, which a conda dependency cannot name.
+  - pip
+  - pip:
+      - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@8b79ceea43169478ec1210c5670616b0de665b86
