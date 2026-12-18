@@ -11,7 +11,7 @@ dependencies:
   # Development tools
   - python-build>=1.2
   - pytest>=8.0
-  - ruff>=0.14
+  - ruff==0.17.6
   # Sibling tools, pinned at exact commits; pip installs a Git reference, which a conda dependency
   # cannot name. pyproject.toml declares the range of Hodegos.
   - pip

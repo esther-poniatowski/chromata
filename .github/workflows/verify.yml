@@ -24,6 +24,8 @@ jobs:
         # environment.yml pins the exact Git commit that the tests use.
         run: |
           python -m pip install $(grep -oE 'git\+https://[^ ]+' environment.yml)
+          # environment.yml pins the linter; pip and conda both read the form `name==version`.
+          python -m pip install $(grep -oE 'ruff==[0-9.]+' environment.yml)
           python -m pip install '.[dev]'
       - name: Run tests
         run: python -m pytest
